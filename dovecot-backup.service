@@ -1,0 +1,9 @@
+[Unit]
+Description=Dovecot mail store and config backup
+
+[Service]
+Type=oneshot
+# Incremental copy of the mail store (maildir: one file per mail, safe to rsync while running)
+ExecStart=/usr/bin/rsync -a --delete --chmod=Dg+rx,Fg+r %h/mail/ /var/backups/dovecot/mail/
+# Config files mounted into the container
+ExecStart=/usr/bin/rsync -a --delete --chmod=Dg+rx,Fg+r %h/mail_conf.d/ /var/backups/dovecot/mail_conf.d/

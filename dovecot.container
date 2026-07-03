@@ -1,0 +1,41 @@
+[Unit]
+Description=Dovecot IMAP server
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/dovecot/dovecot:latest
+AutoUpdate=registry
+
+# Environment variables
+EnvironmentFile=%h/.config/containers/systemd/dovecot.env
+EnvironmentFile=%h/.config/containers/systemd/dovecot.override.env
+
+Volume=%h/mail:/srv/vmail:z,U
+Volume=%h/mail_conf.d:/etc/dovecot/conf.d:z,U,ro
+Volume=%h/certbot/config:/etc/dovecot/certbot:z,U,ro
+
+# Set uid/gid to match the UID the image runs as
+UserNS=keep-id:uid=1000,gid=1000
+
+# Dovecot is not behind a reverse proxy — bind to all interfaces
+PublishPort=31993:31993
+PublishPort=38080:8080
+PublishPort=39090:9090
+
+# SELinux
+SecurityLabelDisable=false
+SecurityLabelType=container_runtime_t
+
+# Health check
+HealthCmd=/usr/bin/doveadm who
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
