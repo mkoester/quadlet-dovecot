@@ -188,6 +188,7 @@ Config is in git, and TLS certificates are re-issuable, so neither is backed up.
 sudo mkdir -p /var/backups/dovecot
 sudo chown dovecot:backup-readers /var/backups/dovecot
 sudo chmod 2750 /var/backups/dovecot
+sudo setfacl -R -m g:backup-readers:rX,d:g:backup-readers:rX /var/backups/dovecot
 
 # 2. Symlink the backup service and timer from the repo
 sudo -u dovecot mkdir -p ~dovecot/.config/systemd/user
